@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Sayang</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-bg: #ffafbd;
+            --rose-bg: #ffc3a0;
+            --heart-red: #d63031;
+            --text-gray: #444;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, var(--pink-bg), var(--rose-bg));
+            touch-action: manipulation;
+        }
+
+        #heart-space {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 1;
+        }
+
+        #overlay {
+            position: fixed; inset: 0;
+            z-index: 100;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 1s ease, visibility 1s;
+            background: rgba(255, 240, 243, 0.4); 
+            backdrop-filter: blur(4px);
+        }
+
+        .start-btn {
+            padding: 18px 40px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            background: var(--heart-red);
+            color: white;
+            border: none; border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(214, 48, 49, 0.5);
+            animation: pulse 2s infinite;
+            z-index: 101;
+        }
+
+        #mainContent {
+            display: none;
+            height: 100vh; width: 100vw;
+            position: relative;
+            flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 1.5s ease;
+            z-index: 5;
+        }
+
+        /* --- THE MASSIVE HEART --- */
+        .heart-box {
+            position: relative;
+            width: 200px; 
+            height: 200px; 
+            margin-bottom: 20px; /* Reduced margin to pull it away from p3 */
+            animation: heartBeat 1.2s infinite;
+            filter: drop-shadow(0 0 40px rgba(214, 48, 49, 0.8));
+        }
+
+        .heart-box:before,
+        .heart-box:after {
+            content: "";
+            position: absolute;
+            left: 100px;
+            top: 0;
+            width: 100px;
+            height: 160px;
+            background: var(--heart-red);
+            border-radius: 80px 80px 0 0;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+
+        .heart-box:after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+
+        /* --- BIGGER POLAROIDS --- */
+        .polaroid {
+            position: absolute;
+            background: white;
+            padding: 12px 12px 18px 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 150px;
+            z-index: 10;
+            text-align: center;
+            transition: all 0.5s ease; 
+        }
+
+        .polaroid img { 
+            width: 150px; 
+            height: 150px; 
+            object-fit: cover; 
+            display: block;
+        }
+
+        .polaroid span {
+            display: block;
+            padding-top: 12px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.1rem;
+            color: var(--text-gray);
+            line-height: 1;
+        }
+
+        /* Float Animations */
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) rotate(-12deg); }
+            50% { transform: translate(-8px, -20px) rotate(-10deg); }
+        }
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) rotate(12deg); }
+            50% { transform: translate(8px, -18px) rotate(14deg); }
+        }
+        @keyframes float3 {
+            0%, 100% { transform: translate(-50%, 0) rotate(-3deg); }
+            50% { transform: translate(-50%, 10px) rotate(0deg); }
+        }
+
+        .p1 { top: 8%; left: 6%; animation: float1 4s ease-in-out infinite; }
+        .p2 { top: 8%; right: 6%; animation: float2 4.5s ease-in-out infinite; }
+        
+        /* FIXED: Moved p3 further down and adjusted alignment */
+        .p3 { bottom: 12%; left: 50%; animation: float3 5s ease-in-out infinite; }
+
+        .polaroid:active, .polaroid:hover {
+            z-index: 50;
+            box-shadow: 0 20px 45px rgba(214, 48, 49, 0.5);
+            scale: 1.05;
+        }
+
+        /* --- MOBILE --- */
+        @media (max-width: 600px) {
+            .heart-box { width: 140px; height: 140px; margin-bottom: 10px; }
+            .heart-box:before, .heart-box:after { width: 70px; height: 110px; left: 70px; }
+            .heart-box:after { left: 0; }
+            
+            .polaroid { width: 120px; padding: 10px 10px 15px 10px; }
+            .polaroid img { width: 120px; height: 120px; }
+            .polaroid span { font-size: 0.95rem; }
+
+            .p1 { top: 5%; left: 4%; }
+            .p2 { top: 5%; right: 4%; }
+            .p3 { bottom: 14%; } /* Pushed down more for mobile */
+        }
+
+        .flying-heart {
+            position: absolute;
+            color: rgba(214, 48, 49, 0.6);
+            bottom: -50px;
+            animation: fly linear forwards;
+        }
+
+        @keyframes fly {
+            to {
+                transform: translateY(-110vh) translateX(calc(-80px + 160px * var(--random-x)));
+                opacity: 0;
+            }
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.2); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.08); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .text-msg {
+            position: absolute;
+            bottom: 25px; /* Lowered slightly */
+            color: white;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+            z-index: 15;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="heart-space"></div>
+
+    <div id="overlay">
+        <button class="start-btn" onclick="startExperience()">click this Norazalea</button>
+    </div>
+
+    <audio id="myAudio" src="song.mp3" loop></audio>
+
+    <div id="mainContent">
+        <div class="heart-box"></div>
+        
+        <div class="polaroid p1">
+            <img src="p1.jpg" alt="1">
+            <span>My crushh...</span>
+        </div>
+        <div class="polaroid p2">
+            <img src="p2.jpg" alt="2">
+            <span>Azaleaa...</span>
+        </div>
+        <div class="polaroid p3">
+            <img src="p3.jpg" alt="3">
+            <span>Always you.</span>
+        </div>
+
+        <div class="text-msg">Lopyuu Azaleaa ❤️</div>
+    </div>
+
+    <script>
+        function createHeart() {
+            const container = document.getElementById('heart-space');
+            const heart = document.createElement('div');
+            heart.classList.add('flying-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.setProperty('--random-x', Math.random());
+            heart.style.animationDuration = (Math.random() * 2 + 4) + 's';
+            heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+            container.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 6000);
+        }
+
+        setInterval(createHeart, 300);
+
+        function startExperience() {
+            const audio = document.getElementById('myAudio');
+            const overlay = document.getElementById('overlay');
+            const main = document.getElementById('mainContent');
+            
+            audio.play().catch(err => console.log("Audio waiting..."));
+            
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.visibility = 'hidden';
+                main.style.display = 'flex';
+                setTimeout(() => { main.style.opacity = '1'; }, 100);
+            }, 800);
+        }
+    </script>
+</body>
+</html>
